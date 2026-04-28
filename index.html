@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>拉丁美洲汉语学习平台 - 中国传统节日 | 竖屏视频课程</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --red-primary: #e63946;
+            --red-dark: #c1121f;
+            --red-glow: rgba(230, 57, 70, 0.4);
+            --gold-primary: #d4a017;
+            --gold-light: #f5d76e;
+            --bg-dark: #0d0d0d;
+            --bg-card: rgba(20, 20, 25, 0.85);
+            --text-primary: #f8f9fa;
+            --text-secondary: #adb5bd;
+            --purple-accent: #9d4edd;
+        }
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse 80% 50% at 20% 20%, rgba(230,57,70,0.08) 0%, transparent 50%),
+                        linear-gradient(180deg, #0d0d0d 0%, #1a0a0a 40%, #0f0a1a 70%, #0d0d0d 100%);
+        }
+        .content-layer { position: relative; z-index: 10; }
+        .home-page { min-height: 100vh; }
+
+        /* Hero区域 */
+        .hero-section {
+            position: relative;
+            height: 60vh;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .hero-bg-art {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(230,57,70,0.3) 0%, rgba(157,78,221,0.2) 50%, rgba(212,160,23,0.3) 100%);
+        }
+        .hero-content { position: relative; z-index: 10; padding: 2rem; }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 9999px;
+            padding: 0.5rem 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--gold-light);
+        }
+        .hero-title {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 4rem;
+            background: linear-gradient(135deg, #fff, var(--gold-light), #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        .hero-subtitle { font-size: 1.8rem; color: #ffb7c5; margin-bottom: 1rem; }
+        .hero-desc { font-size: 1.1rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto; }
+
+        /* 课程卡片 */
+        .courses-section, .video-section, .game-section, .tips-section { max-width: 1200px; margin: 3rem auto; padding: 0 1rem; }
+        .courses-section { margin-top: -3rem; }
+        .section-title { text-align: center; font-size: 2rem; margin-bottom: 2rem; }
+        .section-title::before, .section-title::after { content: '✦'; color: var(--gold-primary); margin: 0 1rem; }
+        .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .course-card {
+            background: var(--bg-card);
+            border-radius: 1.5rem;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            cursor: pointer;
+            transition: all 0.4s;
+            overflow: hidden;
+        }
+        .course-card:hover { transform: translateY(-10px); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+        .course-card.spring { border-top: 3px solid var(--red-primary); }
+        .course-card.mid-autumn { border-top: 3px solid var(--gold-primary); }
+        .course-card.dragon-boat { border-top: 3px solid #22c55e; }
+        .course-image { height: 180px; }
+        .course-image.spring { background: linear-gradient(135deg, #c1121f, #ff6b6b); }
+        .course-image.mid-autumn { background: linear-gradient(135deg, #8b6914, #f5d76e); }
+        .course-image.dragon-boat { background: linear-gradient(135deg, #15803d, #4ade80); }
+        .course-content { padding: 1.5rem; }
+        .course-title { font-size: 1.5rem; font-weight: 700; color: var(--gold-light); }
+
+        /* 视频区域 - 固定宽度720px，高度976px，居中显示 */
+        .video-card {
+            background: var(--bg-card);
+            border-radius: 1.5rem;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-top: 3px solid var(--red-primary);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .video-card-header {
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, rgba(230,57,70,0.2), rgba(157,78,221,0.2));
+            width: 100%;
+            text-align: center;
+        }
+        .video-card-header h3 { font-size: 1.3rem; margin-bottom: 0.3rem; }
+        .video-wrapper {
+            margin: 1.5rem auto;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            background: #000;
+            /* 固定视频尺寸：宽度720px，高度976px */
+            width: 720px;
+            height: 976px;
+            max-width: 90vw;
+            max-height: calc(90vh - 100px);
+        }
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;  /* 确保视频填满容器，保持原始比例裁剪 */
+        }
+        /* 移动端适配：保持比例但缩放至屏幕宽度 */
+        @media (max-width: 780px) {
+            .video-wrapper {
+                width: 95vw;
+                height: calc(95vw * 976 / 720); /* 保持 720:976 比例 */
+                max-height: 80vh;
+            }
+        }
+        .video-info {
+            margin: 0 1.5rem 1.5rem 1.5rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 1rem;
+            border-left: 3px solid var(--gold-primary);
+            width: calc(100% - 3rem);
+        }
+        .video-highlights {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .video-highlight-item {
+            background: rgba(255,255,255,0.05);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+        }
+
+        /* 游戏模块 */
+        .game-card, .tips-card {
+            background: var(--bg-card);
+            border-radius: 1.5rem;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 1.5rem;
+        }
+        .game-header { text-align: center; margin-bottom: 1.5rem; }
+        .game-mode-btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            margin: 0 0.5rem;
+            border-radius: 2rem;
+            background: rgba(255,255,255,0.05);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .game-mode-btn.active {
+            background: var(--purple-accent);
+            color: white;
+        }
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .memory-card {
+            aspect-ratio: 1;
+            background: rgba(230,57,70,0.3);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+        .quiz-option {
+            background: rgba(255,255,255,0.05);
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            border-radius: 0.75rem;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--purple-accent), #c77dff);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            background: rgba(0,0,0,0.4);
+        }
+        .lesson-page { display: none; min-height: 100vh; }
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--gold-light);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .tab-header {
+            display: flex;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 1rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            color: var(--red-primary);
+            border-bottom: 2px solid var(--red-primary);
+        }
+        .tab-content { display: none; padding: 1.5rem; }
+        .tab-content.active { display: block; }
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .vocab-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.03);
+            padding: 1rem;
+            border-radius: 1rem;
+        }
+        .audio-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--red-primary), var(--gold-primary));
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        .bg-music-controller {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+        }
+        .music-toggle-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--red-primary), var(--purple-accent));
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .memory-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+<div class="content-layer">
+    <div id="home-page" class="home-page">
+        <div class="hero-section">
+            <div class="hero-bg-art"></div>
+            <div class="hero-content">
+                <div class="hero-badge">✨ HSK 3-4 学习平台</div>
+                <h1 class="hero-title">🏮 中国传统节日 🏮</h1>
+                <p class="hero-subtitle">Festivales Tradicionales Chinos</p>
+                <p class="hero-desc">探索华夏千年文化，开启汉语学习之旅</p>
+            </div>
+        </div>
+
+        <div class="courses-section">
+            <h2 class="section-title">选择课程</h2>
+            <div class="courses-grid">
+                <div class="course-card spring" onclick="showLesson('spring-festival')">
+                    <div class="course-image spring"></div>
+                    <div class="course-content"><h3 class="course-title">春节 Chūn Jié</h3><p>Festival de Primavera: la festividad más importante.</p></div>
+                </div>
+                <div class="course-card mid-autumn" onclick="showLesson('mid-autumn')">
+                    <div class="course-image mid-autumn"></div>
+                    <div class="course-content"><h3 class="course-title">中秋节 Zhōng Qiū Jié</h3><p>Festival del Medio Otoño: reunión familiar.</p></div>
+                </div>
+                <div class="course-card dragon-boat" onclick="showLesson('dragon-boat')">
+                    <div class="course-image dragon-boat"></div>
+                    <div class="course-content"><h3 class="course-title">端午节 Duān Wǔ Jié</h3><p>Festival del Barco Dragón: conmemora a Qu Yuan.</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 视频区域 - 固定宽度720px，高度976px，使用VID.mp4 -->
+        <div class="video-section">
+            <div class="video-card">
+                <div class="video-card-header">
+                    <h3>🎬 竖屏视频 · 沉浸式文化体验</h3>
+                    <p>中国传统节日 · VID.mp4 | 尺寸 720x976 竖屏呈现</p>
+                </div>
+                <div class="video-wrapper">
+                    <video id="mainVideo" controls autoplay loop playsinline muted>
+                        <source src="VID.mp4" type="video/mp4">
+                        您的浏览器不支持视频播放。请确保 VID.mp4 文件与此网页在同一目录下。
+                    </video>
+                </div>
+                <div class="video-info">
+                    <p>📌 竖屏视频：VID.mp4 - 中国传统文化节日影像 (720x976) | 搭配三大节日课程，边看边学。</p>
+                    <div class="video-highlights">
+                        <span class="video-highlight-item">🏮 春节习俗·团圆</span>
+                        <span class="video-highlight-item">🌕 中秋赏月·月饼</span>
+                        <span class="video-highlight-item">🐉 端午龙舟·粽子</span>
+                        <span class="video-highlight-item">🎨 东方美学·传说</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏模块 -->
+        <div class="game-section">
+            <div class="game-card">
+                <div class="game-header"><h3>🎮 节日配对大挑战</h3><p>¡Desafío de Emparejamiento!</p></div>
+                <div id="game-mode-select">
+                    <div style="text-align:center">
+                        <span class="game-mode-btn active" onclick="selectGameMode('memory')">🃏 记忆翻牌</span>
+                        <span class="game-mode-btn" onclick="selectGameMode('quiz')">❓ 快速问答</span>
+                    </div>
+                    <div style="text-align:center; margin:1rem;"><button class="btn-primary" onclick="startGame()">🚀 开始游戏</button></div>
+                </div>
+                <div id="memory-game" style="display:none;">
+                    <div class="memory-grid" id="memory-grid"></div>
+                    <div style="display:flex; justify-content:space-between; margin-top:1rem;">
+                        <span>🔄 翻牌: <span id="memory-moves">0</span></span>
+                        <span>✅ 配对: <span id="memory-matches">0/6</span></span>
+                        <span>⏱️ 时间: <span id="memory-time">0:00</span></span>
+                    </div>
+                </div>
+                <div id="quiz-game" style="display:none;"><div id="quiz-container"></div><div>得分: <span id="quiz-score">0</span></div></div>
+                <div id="game-result" style="display:none; text-align:center;"><div id="result-score"></div><button class="btn-primary" onclick="startGame()">再玩一次</button><button class="btn-primary" onclick="backToModeSelect()">选择模式</button></div>
+            </div>
+        </div>
+
+        <div class="tips-section">
+            <div class="tips-card"><h3>💡 学习提示</h3><div style="display:flex; gap:1rem; flex-wrap:wrap;"><span>🎧 先听后说</span><span>📝 多做练习</span><span>🎯 文化理解</span><span>🎬 竖屏视频自动播放</span></div></div>
+        </div>
+
+        <footer class="footer"><p>Plataforma de Aprendizaje de Chino para América Latina | HSK 3-4 | Festivales Tradicionales con VID.mp4 (720x976)</p></footer>
+    </div>
+
+    <!-- 课程页面（春节/中秋/端午） -->
+    <div id="spring-festival-page" class="lesson-page">
+        <nav class="lesson-nav"><button class="back-btn" onclick="goHome()">← 返回主页</button><h2>🏮 春节</h2></nav>
+        <div class="lesson-tabs"><div class="tab-header"><button class="tab-btn active" onclick="switchTab('spring-festival','vocab',this)">生词</button><button class="tab-btn" onclick="switchTab('spring-festival','dialogue',this)">对话</button><button class="tab-btn" onclick="switchTab('spring-festival','culture',this)">文化</button></div>
+        <div id="spring-festival-vocab" class="tab-content active"><div class="vocab-grid"><div class="vocab-card"><span>春节</span><button class="audio-btn" onclick="playAudio('春节')">🔊</button></div><div class="vocab-card"><span>饺子</span><button class="audio-btn" onclick="playAudio('饺子')">🔊</button></div><div class="vocab-card"><span>红包</span><button class="audio-btn" onclick="playAudio('红包')">🔊</button></div></div></div>
+        <div id="spring-festival-dialogue" class="tab-content"><p>A: 春节快到了，准备怎么过？<br>B: 回家吃饺子，拿红包。</p></div>
+        <div id="spring-festival-culture" class="tab-content"><p>春节有贴春联、放鞭炮、发红包等习俗，象征辞旧迎新。</p></div></div>
+    </div>
+    <div id="mid-autumn-page" class="lesson-page">
+        <nav class="lesson-nav"><button class="back-btn" onclick="goHome()">← 返回主页</button><h2>🌕 中秋节</h2></nav>
+        <div class="lesson-tabs"><div class="tab-header"><button class="tab-btn active" onclick="switchTab('mid-autumn','vocab',this)">生词</button><button class="tab-btn" onclick="switchTab('mid-autumn','dialogue',this)">对话</button><button class="tab-btn" onclick="switchTab('mid-autumn','culture',this)">文化</button></div>
+        <div id="mid-autumn-vocab" class="tab-content active"><div class="vocab-grid"><div class="vocab-card"><span>中秋节</span><button class="audio-btn" onclick="playAudio('中秋节')">🔊</button></div><div class="vocab-card"><span>月饼</span><button class="audio-btn" onclick="playAudio('月饼')">🔊</button></div></div></div>
+        <div id="mid-autumn-dialogue" class="tab-content"><p>A: 中秋节快乐！<br>B: 一起吃月饼赏月吧。</p></div>
+        <div id="mid-autumn-culture" class="tab-content"><p>中秋赏月、吃月饼、团圆，是重要传统。</p></div></div>
+    </div>
+    <div id="dragon-boat-page" class="lesson-page">
+        <nav class="lesson-nav"><button class="back-btn" onclick="goHome()">← 返回主页</button><h2>🐉 端午节</h2></nav>
+        <div class="lesson-tabs"><div class="tab-header"><button class="tab-btn active" onclick="switchTab('dragon-boat','vocab',this)">生词</button><button class="tab-btn" onclick="switchTab('dragon-boat','dialogue',this)">对话</button><button class="tab-btn" onclick="switchTab('dragon-boat','culture',this)">文化</button></div>
+        <div id="dragon-boat-vocab" class="tab-content active"><div class="vocab-grid"><div class="vocab-card"><span>端午节</span><button class="audio-btn" onclick="playAudio('端午节')">🔊</button></div><div class="vocab-card"><span>粽子</span><button class="audio-btn" onclick="playAudio('粽子')">🔊</button></div></div></div>
+        <div id="dragon-boat-dialogue" class="tab-content"><p>A: 端午节赛龙舟真热闹！<br>B: 还有好吃的粽子。</p></div>
+        <div id="dragon-boat-culture" class="tab-content"><p>纪念屈原，赛龙舟、吃粽子、挂艾草。</p></div></div>
+    </div>
+</div>
+
+<div class="bg-music-controller">
+    <button class="music-toggle-btn" id="musicToggleBtn">🎵</button>
+</div>
+
+<script>
+    // 游戏逻辑
+    let currentGameMode = 'memory';
+    let memoryMoves = 0, matchedPairs = 0, memorySeconds = 0, memoryTimer = null;
+    let quizData = [{question:"春节吃什么？",options:["月饼","饺子","粽子"],correct:1},{question:"中秋节的传统食物是？",options:["月饼","饺子","汤圆"],correct:0},{question:"端午节纪念谁？",options:["杜甫","屈原","李白"],correct:1}];
+    let quizCurrent = 0, quizScore = 0;
+    const gameWords = ["春节","月饼","粽子","龙舟","团圆","红包"];
+
+    function selectGameMode(mode) { 
+        currentGameMode = mode; 
+        document.querySelectorAll('.game-mode-btn').forEach(btn=>btn.classList.remove('active')); 
+        if(event && event.currentTarget) event.currentTarget.classList.add('active');
+        else {
+            // 如果没有event则手动高亮
+            document.querySelectorAll('.game-mode-btn').forEach(btn => {
+                if((mode === 'memory' && btn.innerText.includes('记忆')) || (mode === 'quiz' && btn.innerText.includes('问答')))
+                    btn.classList.add('active');
+            });
+        }
+    }
+    function backToModeSelect() { document.getElementById('game-mode-select').style.display='block'; document.getElementById('memory-game').style.display='none'; document.getElementById('quiz-game').style.display='none'; document.getElementById('game-result').style.display='none'; }
+    function startGame() {
+        document.getElementById('game-mode-select').style.display='none';
+        document.getElementById('game-result').style.display='none';
+        if(currentGameMode === 'memory') startMemoryGame();
+        else startQuizGame();
+    }
+    function startMemoryGame() {
+        document.getElementById('memory-game').style.display='block';
+        document.getElementById('quiz-game').style.display='none';
+        matchedPairs = 0; memoryMoves = 0; memorySeconds = 0;
+        document.getElementById('memory-moves').innerText='0';
+        document.getElementById('memory-matches').innerText='0/6';
+        if(memoryTimer) clearInterval(memoryTimer);
+        memoryTimer = setInterval(()=>{ memorySeconds++; let m=Math.floor(memorySeconds/60),s=memorySeconds%60; document.getElementById('memory-time').innerText=m+":"+(s<10?'0'+s:s); },1000);
+        let grid = document.getElementById('memory-grid');
+        grid.innerHTML = '';
+        for(let i=0;i<6;i++){
+            let card = document.createElement('div');
+            card.className = 'memory-card';
+            card.innerText = '🏮';
+            card.onclick = (function(idx){ return function(){ this.innerText = gameWords[idx]; setTimeout(()=>{ this.innerText = '🏮'; }, 800); }; })(i);
+            grid.appendChild(card);
+        }
+    }
+    function startQuizGame() {
+        document.getElementById('quiz-game').style.display='block';
+        document.getElementById('memory-game').style.display='none';
+        quizCurrent = 0; quizScore = 0;
+        renderQuiz();
+    }
+    function renderQuiz() {
+        if(quizCurrent >= quizData.length) return showQuizResult();
+        let q = quizData[quizCurrent];
+        let html = `<div><strong>${q.question}</strong></div>` + q.options.map((opt,i)=>`<div class="quiz-option" onclick="checkAnswer(${i})">${opt}</div>`).join('');
+        document.getElementById('quiz-container').innerHTML = html;
+        document.getElementById('quiz-score').innerText = quizScore;
+    }
+    window.checkAnswer = function(selected) {
+        if(selected === quizData[quizCurrent].correct) quizScore += 10;
+        quizCurrent++;
+        if(quizCurrent < quizData.length) renderQuiz();
+        else showQuizResult();
+    };
+    function showQuizResult() {
+        document.getElementById('quiz-game').style.display='none';
+        document.getElementById('game-result').style.display='block';
+        document.getElementById('result-score').innerHTML = `得分: ${quizScore}`;
+    }
+
+    // 课程页面切换
+    function showLesson(id) {
+        document.getElementById('home-page').style.display = 'none';
+        document.getElementById(id + '-page').style.display = 'block';
+    }
+    function goHome() {
+        document.querySelectorAll('.lesson-page').forEach(p => p.style.display = 'none');
+        document.getElementById('home-page').style.display = 'block';
+    }
+    function switchTab(course, tab, btn) {
+        let container = document.getElementById(course + '-page');
+        let btns = container.querySelectorAll('.tab-btn');
+        let contents = container.querySelectorAll('.tab-content');
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        contents.forEach(c => c.classList.remove('active'));
+        document.getElementById(course + '-' + tab).classList.add('active');
+    }
+    function playAudio(word) {
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'zh-CN';
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utterance);
+    }
+
+    // 背景音乐控制
+    let bgmPlaying = false;
+    let bgmAudio = null;
+    const musicBtn = document.getElementById('musicToggleBtn');
+    musicBtn.addEventListener('click', () => {
+        if(bgmPlaying && bgmAudio) {
+            bgmAudio.pause();
+            bgmPlaying = false;
+            musicBtn.innerHTML = '🎵';
+        } else {
+            if(!bgmAudio) {
+                bgmAudio = new Audio();
+                bgmAudio.loop = true;
+                bgmAudio.src = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
+                bgmAudio.volume = 0.3;
+            }
+            bgmAudio.play().catch(e=>console.log("背景音乐自动播放被浏览器阻止，请点击页面任意位置后重新点击音乐按钮"));
+            bgmPlaying = true;
+            musicBtn.innerHTML = '🔊';
+        }
+    });
+
+    // 解决浏览器自动播放策略：用户第一次点击页面任意位置时尝试恢复视频播放（如果视频被muted则自动播放正常）
+    document.body.addEventListener('click', function enableAutoPlay() {
+        const video = document.getElementById('mainVideo');
+        if(video && video.paused && video.muted === false) {
+            video.play().catch(e=>console.log("仍需手动点击播放按钮"));
+        }
+    }, { once: true });
+    
+    // 确保初始时视频尺寸正确（如果VID.mp4宽高比与容器不同，object-fit cover会裁剪，保持容器720x976）
+    window.addEventListener('load', () => {
+        const video = document.getElementById('mainVideo');
+        if(video && video.readyState > 0) {
+            // 确保视频加载后无需额外操作
+        }
+    });
+</script>
+</body>
+</html>
